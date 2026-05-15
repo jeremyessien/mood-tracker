@@ -9,8 +9,8 @@ class MoodFacePainter extends CustomPainter {
     required this.mood,
     Animation<double>? animation,
     this.featureColor = const Color(0xFF1F2937),
-  })  : _animation = animation,
-        super(repaint: animation);
+  }) : _animation = animation,
+       super(repaint: animation);
 
   final Mood mood;
   final Color featureColor;
@@ -60,11 +60,29 @@ class MoodFacePainter extends CustomPainter {
     final browY = center.dy - radius * 0.42;
     final browX = radius * 0.30;
     final browLength = radius * 0.28;
-    _drawBrow(canvas, paint, Offset(center.dx - browX, browY), browLength, isLeft: true);
-    _drawBrow(canvas, paint, Offset(center.dx + browX, browY), browLength, isLeft: false);
+    _drawBrow(
+      canvas,
+      paint,
+      Offset(center.dx - browX, browY),
+      browLength,
+      isLeft: true,
+    );
+    _drawBrow(
+      canvas,
+      paint,
+      Offset(center.dx + browX, browY),
+      browLength,
+      isLeft: false,
+    );
   }
 
-  void _drawBrow(Canvas canvas, Paint paint, Offset anchor, double length, {required bool isLeft}) {
+  void _drawBrow(
+    Canvas canvas,
+    Paint paint,
+    Offset anchor,
+    double length, {
+    required bool isLeft,
+  }) {
     canvas.save();
     canvas.translate(anchor.dx, anchor.dy);
     canvas.rotate(isLeft ? -mood.eyebrowTilt : mood.eyebrowTilt);
