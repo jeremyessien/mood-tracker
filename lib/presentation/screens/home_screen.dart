@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/ambient_background.dart';
+import '../widgets/greeting.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
 
@@ -25,17 +26,10 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Mood Tracker', style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 8),
-                    Text(
-                      'How are you feeling right now?',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    const MoodPicker(),
+                    const Greeting(),
                     const SizedBox(height: 40),
+                    const MoodPicker(),
+                    const SizedBox(height: 48),
                     Text(
                       'Recent moods',
                       style: theme.textTheme.titleMedium?.copyWith(
