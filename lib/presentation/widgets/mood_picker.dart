@@ -60,6 +60,8 @@ class _MoodPickerTileState extends State<_MoodPickerTile>
     duration: const Duration(milliseconds: 600),
     vsync: this,
   );
+  bool _hovered = false;
+  bool _pressed = false;
 
   @override
   void dispose() {
@@ -72,26 +74,67 @@ class _MoodPickerTileState extends State<_MoodPickerTile>
     widget.onLog();
   }
 
+  double get _scale => switch ((_pressed, _hovered)) {
+    (true, _) => 0.95,
+    (_, true) => 1.06,
+    _ => 1.0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkResponse(
-      onTap: _handleTap,
-      radius: 56,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MoodFace(mood: widget.mood, animation: _animation),
-            const SizedBox(height: 8),
-            Text(
-              widget.mood.label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+    final accent = widget.mood.accent;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: _handleTap,
+        child: AnimatedScale(
+          scale: _scale,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              color: _hovered ? accent.withAlpha(18) : Colors.transparent,
+              boxShadow: _hovered
+                  ? [
+                      BoxShadow(
+                        color: accent.withAlpha(60),
+                        blurRadius: 28,
+                        offset: const Offset(0, 12),
+                      ),
+                    ]
+                  : const [],
             ),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MoodFace(mood: widget.mood, animation: _animation),
+                const SizedBox(height: 10),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: (theme.textTheme.labelMedium ?? const TextStyle())
+                      .copyWith(
+                        color: _hovered
+                            ? accent
+                            : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: _hovered
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                  child: Text(widget.mood.label),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
