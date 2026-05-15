@@ -43,9 +43,9 @@ class MoodFacePainter extends CustomPainter {
     final paint = Paint()
       ..color = featureColor
       ..style = PaintingStyle.fill;
-    final eyeY = center.dy - radius * 0.18;
+    final eyeY = center.dy - radius * 0.18 + radius * mood.eyeOffsetY;
     final eyeX = radius * 0.30;
-    final eyeRadius = radius * 0.08;
+    final eyeRadius = radius * 0.08 * mood.eyeScale;
     canvas.drawCircle(Offset(center.dx - eyeX, eyeY), eyeRadius, paint);
     canvas.drawCircle(Offset(center.dx + eyeX, eyeY), eyeRadius, paint);
   }
