@@ -13,7 +13,10 @@ class MoodController extends AsyncNotifier<List<MoodEntry>> {
 
   Future<void> log(Mood mood, {DateTime? at}) async {
     final entry = MoodEntry(mood: mood, loggedAt: at ?? DateTime.now());
-    final current = state.valueOrNull ?? const <MoodEntry>[];
+    final current = switch (state) {
+      AsyncData(:final value) => value,
+      _ => const <MoodEntry>[],
+    };
     final next = _sortedDescending([entry, ...current]);
     state = AsyncData(next);
     await ref.read(moodRepositoryProvider).save(next);
