@@ -2,7 +2,7 @@
 
 A small Flutter web take-home I built: one screen, tap a face to log how you feel, and the last seven entries scroll across a horizontal timeline. The five mood faces are hand-painted with `CustomPainter` from canvas primitives — no images, no icon fonts, no emoji. Tapping any past entry replays its face animation.
 
-> **Live demo:** _add URL after deploy_
+> **Live demo:** https://mood-tracker-sigma-pied.vercel.app
 
 ## Running it
 
