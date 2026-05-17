@@ -95,7 +95,9 @@ class _TimelineCardState extends State<_TimelineCard>
           ),
           child: Column(
             children: [
-              Expanded(child: MoodFace(mood: mood, animation: _animation)),
+              Expanded(
+                child: MoodFace(mood: mood, animation: _animation),
+              ),
               const SizedBox(height: 10),
               Text(
                 _dateLabel(widget.entry.loggedAt),
