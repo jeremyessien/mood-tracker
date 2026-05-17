@@ -69,36 +69,52 @@ class _TimelineCardState extends State<_TimelineCard>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mood = widget.entry.mood;
+    final isToday = _isSameDay(widget.entry.loggedAt, DateTime.now());
     return GestureDetector(
       onTap: _replay,
-      child: Container(
-        width: 128,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: mood.accent.withAlpha(20),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: mood.accent.withAlpha(110), width: 1.5),
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: MoodFace(mood: mood, animation: _animation),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Container(
+          width: 132,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(225),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: mood.accent.withAlpha(isToday ? 220 : 70),
+              width: isToday ? 2 : 1,
             ),
-            const SizedBox(height: 8),
-            Text(
-              _dateLabel(widget.entry.loggedAt),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            boxShadow: [
+              BoxShadow(
+                color: mood.accent.withAlpha(isToday ? 70 : 30),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
               ),
-            ),
-            Text(
-              mood.label,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: mood.accent,
-                fontWeight: FontWeight.w600,
+            ],
+          ),
+          child: Column(
+            children: [
+              Expanded(child: MoodFace(mood: mood, animation: _animation)),
+              const SizedBox(height: 10),
+              Text(
+                _dateLabel(widget.entry.loggedAt),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.4,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text(
+                mood.label,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: mood.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -140,12 +156,19 @@ String _dateLabel(DateTime date, {DateTime? now}) {
   return switch (diff) {
     0 => 'Today',
     1 => 'Yesterday',
-    _ => '${_monthShort[date.month - 1]} ${date.day}',
+    _ =>
+      '${_dayOfWeekShort[date.weekday - 1]} · '
+          '${_monthShort[date.month - 1]} ${date.day}',
   };
 }
 
 DateTime _atMidnight(DateTime date) =>
     DateTime(date.year, date.month, date.day);
+
+bool _isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+const _dayOfWeekShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const _monthShort = [
   'Jan',
