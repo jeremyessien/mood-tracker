@@ -16,12 +16,15 @@ class MoodPicker extends ConsumerWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            for (final mood in Mood.values)
+            for (final (index, mood) in Mood.values.indexed)
               SizedBox(
                 width: tileWidth,
-                child: _MoodPickerTile(
-                  mood: mood,
-                  onLog: () => _log(context, ref, mood),
+                child: _StaggeredMount(
+                  delay: Duration(milliseconds: 80 * index),
+                  child: _MoodPickerTile(
+                    mood: mood,
+                    onLog: () => _log(context, ref, mood),
+                  ),
                 ),
               ),
           ],
@@ -41,6 +44,45 @@ class MoodPicker extends ConsumerWidget {
           behavior: SnackBarBehavior.floating,
         ),
       );
+  }
+}
+
+class _StaggeredMount extends StatefulWidget {
+  const _StaggeredMount({required this.delay, required this.child});
+
+  final Duration delay;
+  final Widget child;
+
+  @override
+  State<_StaggeredMount> createState() => _StaggeredMountState();
+}
+
+class _StaggeredMountState extends State<_StaggeredMount> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(widget.delay, () {
+      if (!mounted) return;
+      setState(() => _shown = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const motionDuration = Duration(milliseconds: 420);
+    return AnimatedSlide(
+      offset: _shown ? Offset.zero : const Offset(0, 0.25),
+      duration: motionDuration,
+      curve: Curves.easeOutCubic,
+      child: AnimatedOpacity(
+        opacity: _shown ? 1 : 0,
+        duration: motionDuration,
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
   }
 }
 
