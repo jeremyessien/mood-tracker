@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/mood.dart';
 import '../../domain/mood_entry.dart';
 import '../controllers/mood_controller.dart';
 import 'mood_face.dart';
@@ -121,18 +122,56 @@ class _TimelineCardState extends State<_TimelineCard>
   }
 }
 
-class _EmptyTimeline extends StatelessWidget {
+class _EmptyTimeline extends StatefulWidget {
   const _EmptyTimeline();
+
+  @override
+  State<_EmptyTimeline> createState() => _EmptyTimelineState();
+}
+
+class _EmptyTimelineState extends State<_EmptyTimeline>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breath = AnimationController(
+    duration: const Duration(seconds: 3),
+    vsync: this,
+  )..repeat(reverse: true);
+
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.94,
+    end: 1.06,
+  ).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _breath.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Text(
-        'Tap a face above to log your first mood.',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Opacity(
+            opacity: 0.45,
+            child: ScaleTransition(
+              scale: _scale,
+              child: const SizedBox.square(
+                dimension: 72,
+                child: MoodFace(mood: Mood.neutral),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Tap a face above to log your first mood.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
